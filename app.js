@@ -636,6 +636,110 @@ async function abrirIntegrantes() {
 }
 
 // ======================================================
+// CONVITES — ABERTURA DO FORMULÁRIO DE CRIAÇÃO
+// ======================================================
+
+async function abrirFormularioConvite() {
+  if (!canManageMembers()) {
+    notify("Você não tem permissão para criar convites.");
+    return;
+  }
+
+  const container = document.getElementById("membersList");
+
+  if (!container) return;
+
+  try {
+    await carregarCasas();
+
+    if (!casasCache.length) {
+      notify("Nenhuma casa ativa foi encontrada.");
+      return;
+    }
+
+    container.innerHTML = `
+      <section class="panel">
+
+        <div class="panel-head">
+          <h3>Novo convite</h3>
+          <span class="soft-tag">Cadastro de integrante</span>
+        </div>
+
+        <p>Preencha os dados da pessoa que receberá o convite.</p>
+
+        <form id="createInviteForm">
+
+          <label>Nome completo *</label>
+          <input
+            type="text"
+            name="nome_convidado"
+            required
+            maxlength="200"
+            placeholder="Nome do convidado"
+            style="width:100%;padding:12px;margin:7px 0 15px;"
+          >
+
+          <label>Telefone com DDD *</label>
+          <input
+            type="tel"
+            name="telefone"
+            required
+            placeholder="(11) 99999-9999"
+            style="width:100%;padding:12px;margin:7px 0 15px;"
+          >
+
+          <label>Casa de vínculo *</label>
+          <select
+            name="casa_id"
+            required
+            style="width:100%;padding:12px;margin:7px 0 20px;"
+          >
+            <option value="">Selecione uma casa</option>
+
+            ${casasCache.map(c => `
+              <option value="${escapeHTML(c.id)}">
+                ${escapeHTML(c.nome)}
+              </option>
+            `).join("")}
+
+          </select>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+
+            <button type="submit">
+              Gerar convite
+            </button>
+
+            <button type="button" id="cancelInviteForm">
+              Voltar
+            </button>
+
+          </div>
+
+        </form>
+
+        <div id="createdInviteResult"></div>
+
+      </section>
+    `;
+
+    document.getElementById("createInviteForm")
+      .addEventListener("submit", async event => {
+        event.preventDefault();
+        await criarConvite(event.currentTarget);
+      });
+
+    document.getElementById("cancelInviteForm")
+      .addEventListener("click", abrirIntegrantes);
+
+  } catch (error) {
+    console.error("Erro ao abrir formulário de convite:", error);
+
+    notify("Não foi possível abrir o formulário de convite.");
+  }
+}
+
+// ======================================================
 // CONVITES — CRIAÇÃO
 // ======================================================
 
