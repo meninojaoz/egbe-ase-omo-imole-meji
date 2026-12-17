@@ -1660,6 +1660,7 @@ if ("serviceWorker" in navigator) {
 }
 
 
+
 async function renderEventos() {
   const admin = canManageMembers();
 
@@ -1849,7 +1850,7 @@ async function renderEventos() {
   async function carregarEventos() {
     lista.innerHTML = "<p>Carregando eventos...</p>";
 
-    const { data, error } = await supabaseClient
+    const { data: eventos, error } = await supabaseClient
       .from("eventos")
       .select("*")
       .order("inicio", { ascending: true });
@@ -1860,14 +1861,54 @@ async function renderEventos() {
       return;
     }
 
-    if (!data || data.length === 0) {
+    if (!eventos || eventos.length === 0) {
       lista.innerHTML = "<p>Nenhum evento cadastrado.</p>";
       return;
     }
 
+    // Consultar participações
+    const { data: participacoes, error: erroParticipacoes } =
+      await supabaseClient
+        .from("evento_participantes")
+        .select("evento_id, usuario_id, resposta");
+
+    if (erroParticipacoes) {
+      console.error("Erro ao consultar participações:", erroParticipacoes);
+      lista.innerHTML = "<p>Erro ao carregar confirmações de presença.</p>";
+      return;
+    }
+
+    // Buscar nomes dos integrantes para a administração
+    const ids = [...new Set(
+      (participacoes || []).map(p => p.usuario_id)
+    )];
+
+    let perfis = [];
+
+    if (admin && ids.length > 0) {
+      const { data, error: erroPerfis } = await supabaseClient
+        .from("perfis")
+        .select("id, nome_completo, nome_religioso")
+        .in("id", ids);
+
+      if (erroPerfis) {
+        console.error("Erro ao consultar nomes:", erroPerfis);
+      } else {
+        perfis = data || [];
+      }
+    }
+
+    function nomeIntegrante(id) {
+      const perfil = perfis.find(p => p.id === id);
+
+      return perfil?.nome_religioso ||
+        perfil?.nome_completo ||
+        "Integrante";
+    }
+
     const agora = new Date();
 
-    data.sort((a, b) => {
+    eventos.sort((a, b) => {
       const aPassado = new Date(a.inicio) < agora;
       const bPassado = new Date(b.inicio) < agora;
 
@@ -1880,50 +1921,180 @@ async function renderEventos() {
         : new Date(a.inicio) - new Date(b.inicio);
     });
 
-    lista.innerHTML = data.map(evento => `
-      <article class="panel evento-card">
-        <div class="panel-head">
-          <h3>${escapeHTML(evento.titulo)}</h3>
+    lista.innerHTML = eventos.map(evento => {
+      const respostas = (participacoes || []).filter(
+        p => p.evento_id === evento.id
+      );
 
-          <span class="soft-tag">
-            ${escapeHTML(evento.status)}
-          </span>
-        </div>
+      const confirmados = respostas.filter(
+        p => p.resposta === "confirmado"
+      );
 
-        ${evento.descricao
-          ? `<p>${escapeHTML(evento.descricao)}</p>`
-          : ""}
+      const ausencias = respostas.filter(
+        p => p.resposta === "nao_vai"
+      );
 
-        <p>
-          <strong>Local:</strong>
-          ${escapeHTML(evento.local || "A definir")}
-        </p>
+      const minhaResposta = respostas.find(
+        p => p.usuario_id === currentUser.id
+      );
 
-        <p>
-          <strong>Início:</strong>
-          ${formatarData(evento.inicio)}
-        </p>
+      const podeResponder = evento.status === "agendado";
 
-        <p>
-          <strong>Término:</strong>
-          ${formatarData(evento.termino)}
-        </p>
+      return `
+        <article class="panel evento-card">
 
-        ${admin ? `
-          <button
-            type="button"
-            class="editarEventoBtn"
-            data-id="${escapeHTML(evento.id)}"
-          >
-            Editar evento
-          </button>
-        ` : ""}
-      </article>
-    `).join("");
+          <div class="panel-head">
+            <h3>${escapeHTML(evento.titulo)}</h3>
 
+            <span class="soft-tag">
+              ${escapeHTML(evento.status)}
+            </span>
+          </div>
+
+          ${evento.descricao
+            ? `<p>${escapeHTML(evento.descricao)}</p>`
+            : ""}
+
+          <p>
+            <strong>Local:</strong>
+            ${escapeHTML(evento.local || "A definir")}
+          </p>
+
+          <p>
+            <strong>Início:</strong>
+            ${formatarData(evento.inicio)}
+          </p>
+
+          <p>
+            <strong>Término:</strong>
+            ${formatarData(evento.termino)}
+          </p>
+
+          <div class="evento-presencas">
+            <h4>Participação</h4>
+
+            <p>
+              <strong>${confirmados.length}</strong>
+              confirmados
+            </p>
+
+            <p>
+              <strong>${ausencias.length}</strong>
+              não poderão comparecer
+            </p>
+          </div>
+
+          ${podeResponder ? `
+            <div class="evento-resposta">
+              <p>
+                <strong>Sua resposta:</strong>
+                ${
+                  minhaResposta?.resposta === "confirmado"
+                    ? "Presença confirmada"
+                    : minhaResposta?.resposta === "nao_vai"
+                      ? "Não poderá comparecer"
+                      : "Ainda não respondeu"
+                }
+              </p>
+
+              <button
+                type="button"
+                class="responderEventoBtn"
+                data-id="${escapeHTML(evento.id)}"
+                data-resposta="confirmado"
+              >
+                Confirmar presença
+              </button>
+
+              <button
+                type="button"
+                class="responderEventoBtn"
+                data-id="${escapeHTML(evento.id)}"
+                data-resposta="nao_vai"
+              >
+                Não poderei comparecer
+              </button>
+            </div>
+          ` : ""}
+
+          ${admin ? `
+            <div class="evento-lista-participantes">
+              <h4>Lista de participantes</h4>
+
+              <p><strong>Confirmados:</strong></p>
+
+              ${
+                confirmados.length
+                  ? `<ul>${confirmados.map(p =>
+                      `<li>${escapeHTML(nomeIntegrante(p.usuario_id))}</li>`
+                    ).join("")}</ul>`
+                  : "<p>Nenhuma confirmação ainda.</p>"
+              }
+
+              <p><strong>Ausências:</strong></p>
+
+              ${
+                ausencias.length
+                  ? `<ul>${ausencias.map(p =>
+                      `<li>${escapeHTML(nomeIntegrante(p.usuario_id))}</li>`
+                    ).join("")}</ul>`
+                  : "<p>Nenhuma ausência informada.</p>"
+              }
+            </div>
+
+            <button
+              type="button"
+              class="editarEventoBtn"
+              data-id="${escapeHTML(evento.id)}"
+            >
+              Editar evento
+            </button>
+          ` : ""}
+
+        </article>
+      `;
+    }).join("");
+
+    // Botões de resposta
+    lista.querySelectorAll(".responderEventoBtn").forEach(botao => {
+      botao.addEventListener("click", async () => {
+        const eventoId = botao.dataset.id;
+        const resposta = botao.dataset.resposta;
+
+        botao.disabled = true;
+
+        const { error } = await supabaseClient
+          .from("evento_participantes")
+          .upsert({
+            evento_id: eventoId,
+            usuario_id: currentUser.id,
+            resposta,
+            updated_at: new Date().toISOString()
+          }, {
+            onConflict: "evento_id,usuario_id"
+          });
+
+        if (error) {
+          console.error("Erro ao registrar resposta:", error);
+          notify("Não foi possível registrar sua resposta.");
+          botao.disabled = false;
+          return;
+        }
+
+        notify(
+          resposta === "confirmado"
+            ? "Presença confirmada!"
+            : "Ausência registrada!"
+        );
+
+        await carregarEventos();
+      });
+    });
+
+    // Botões de edição
     lista.querySelectorAll(".editarEventoBtn").forEach(botao => {
       botao.addEventListener("click", () => {
-        const evento = data.find(
+        const evento = eventos.find(
           item => item.id === botao.dataset.id
         );
 
