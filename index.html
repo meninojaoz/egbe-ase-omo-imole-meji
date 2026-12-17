@@ -1,6 +1,4 @@
-
-
-
+```html
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -15,6 +13,46 @@
   <link rel="stylesheet" href="./styles.css">
 
   <title>Ẹgbẹ́ Àṣẹ Ọmọ Ìmọ́lẹ̀ Méjì</title>
+
+  <style>
+    .crest-placeholder {
+      width: 170px;
+      height: 170px;
+      margin: 0 auto 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .crest-placeholder img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .mini-crest {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-crest img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    @media (max-width: 480px) {
+      .crest-placeholder {
+        width: 140px;
+        height: 140px;
+      }
+    }
+  </style>
 </head>
 
 <body>
@@ -23,8 +61,11 @@
     <!-- LOGIN -->
     <section class="login-shell" id="loginView">
       <div class="login-brand">
-        <div class="crest-placeholder" aria-label="Espaço reservado para o brasão oficial">
-          <span>ẸÀ</span>
+        <div class="crest-placeholder">
+          <img
+            src="./Brasão Dourado das Águas e Axé (1).png"
+            alt="Brasão oficial da Ẹgbẹ́ Àṣẹ Ọmọ Ìmọ́lẹ̀ Méjì"
+          >
         </div>
 
         <p class="eyebrow">GESTÃO E COMUNIDADE</p>
@@ -74,8 +115,11 @@
     <!-- CADASTRO POR CONVITE -->
     <section class="login-shell hidden" id="inviteView">
       <div class="login-brand">
-        <div class="crest-placeholder" aria-label="Espaço reservado para o brasão oficial">
-          <span>ẸÀ</span>
+        <div class="crest-placeholder">
+          <img
+            src="./Brasão Dourado das Águas e Axé (1).png"
+            alt="Brasão oficial da Ẹgbẹ́ Àṣẹ Ọmọ Ìmọ́lẹ̀ Méjì"
+          >
         </div>
 
         <p class="eyebrow">SEJA BEM-VINDO(A)</p>
@@ -167,7 +211,12 @@
     <section class="workspace hidden" id="workspaceView">
       <header class="topbar">
         <div class="brand-mini">
-          <div class="mini-crest">ẸÀ</div>
+          <div class="mini-crest">
+            <img
+              src="./Brasão Dourado das Águas e Axé (1).png"
+              alt="Brasão da Ẹgbẹ́"
+            >
+          </div>
 
           <div>
             <strong>Ẹgbẹ́ Àṣẹ Ọmọ Ìmọ́lẹ̀ Méjì</strong>
@@ -245,3 +294,4 @@
   <script src="./app.js"></script>
 </body>
 </html>
+```
