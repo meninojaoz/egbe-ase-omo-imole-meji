@@ -1660,7 +1660,6 @@ if ("serviceWorker" in navigator) {
 }
 
 
-
 async function renderEventos() {
   const admin = canManageMembers();
 
@@ -1668,8 +1667,8 @@ async function renderEventos() {
     <section class="panel">
       <div class="panel-head">
         <div>
-          <h3>Calendário de eventos</h3>
-          <p>Atividades da Ẹgbẹ́ Àṣẹ Ọmọ Ìmọ́lẹ̀ Méjì</p>
+          <h3>Gestão de eventos</h3>
+          <p>Calendário da Ẹgbẹ́ Àṣẹ Ọmọ Ìmọ́lẹ̀ Méjì</p>
         </div>
         ${admin ? `
           <button type="button" id="novoEventoBtn">
@@ -1678,10 +1677,29 @@ async function renderEventos() {
         ` : ""}
       </div>
 
+      <section class="panel" id="calendarioEventos">
+        <div class="panel-head">
+          <button type="button" id="mesAnterior">‹</button>
+          <h3 id="tituloMes"></h3>
+          <button type="button" id="proximoMes">›</button>
+        </div>
+        <div class="calendario-grid" id="gradeCalendario"></div>
+        <p class="soft-tag">Dias destacados possuem eventos.</p>
+      </section>
+
+      <section class="panel" id="eventosDia">
+        <h3>Eventos do dia</h3>
+        <p>Selecione uma data no calendário.</p>
+      </section>
+
       <div id="formEventoContainer"></div>
-      <div id="listaEventos">
-        <p>Carregando eventos...</p>
-      </div>
+
+      <section>
+        <h3>Todos os eventos</h3>
+        <div id="listaEventos">
+          <p>Carregando eventos...</p>
+        </div>
+      </section>
     </section>
   `;
 
@@ -1692,6 +1710,34 @@ async function renderEventos() {
 
   const formContainer = document.getElementById("formEventoContainer");
   const lista = document.getElementById("listaEventos");
+  const grade = document.getElementById("gradeCalendario");
+  const tituloMes = document.getElementById("tituloMes");
+  const eventosDia = document.getElementById("eventosDia");
+
+  let eventosCarregados = [];
+  let participacoes = [];
+  let perfis = [];
+  let contagens = {};
+  let mesAtual = new Date();
+  mesAtual.setDate(1);
+
+  const hoje = new Date();
+
+  let diaSelecionado = [
+    hoje.getFullYear(),
+    String(hoje.getMonth() + 1).padStart(2, "0"),
+    String(hoje.getDate()).padStart(2, "0")
+  ].join("-");
+
+  function chaveData(data) {
+    const d = new Date(data);
+
+    return [
+      d.getFullYear(),
+      String(d.getMonth() + 1).padStart(2, "0"),
+      String(d.getDate()).padStart(2, "0")
+    ].join("-");
+  }
 
   function formatarData(data) {
     if (!data) return "Não informado";
@@ -1699,6 +1745,13 @@ async function renderEventos() {
     return new Date(data).toLocaleString("pt-BR", {
       dateStyle: "short",
       timeStyle: "short"
+    });
+  }
+
+  function formatarHora(data) {
+    return new Date(data).toLocaleTimeString("pt-BR", {
+      hour: "2-digit",
+      minute: "2-digit"
     });
   }
 
@@ -1793,7 +1846,7 @@ async function renderEventos() {
       });
 
     document.getElementById("formEvento")
-      .addEventListener("submit", async (e) => {
+      .addEventListener("submit", async e => {
         e.preventDefault();
 
         const inicio = document.getElementById("eventoInicio").value;
@@ -1847,6 +1900,162 @@ async function renderEventos() {
       });
   }
 
+  function renderEventosDoDia() {
+    const encontrados = eventosCarregados.filter(
+      evento => chaveData(evento.inicio) === diaSelecionado
+    );
+
+    const [ano, mes, dia] = diaSelecionado.split("-").map(Number);
+
+    const dataFormatada = new Date(ano, mes - 1, dia)
+      .toLocaleDateString("pt-BR", {
+        weekday: "long",
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
+      });
+
+    eventosDia.innerHTML = `
+      <h3>Eventos do dia</h3>
+      <p><strong>${dataFormatada}</strong></p>
+
+      ${
+        encontrados.length
+          ? encontrados.map(evento => `
+              <div class="evento-dia-item">
+                <strong>${formatarHora(evento.inicio)}</strong>
+                — ${escapeHTML(evento.titulo)}
+                <span class="soft-tag">
+                  ${escapeHTML(evento.status)}
+                </span>
+              </div>
+            `).join("")
+          : "<p>Nenhum evento cadastrado para esta data.</p>"
+      }
+    `;
+  }
+
+  function renderCalendario() {
+    const ano = mesAtual.getFullYear();
+    const mes = mesAtual.getMonth();
+
+    tituloMes.textContent = new Date(ano, mes, 1)
+      .toLocaleDateString("pt-BR", {
+        month: "long",
+        year: "numeric"
+      });
+
+    const primeiroDia = new Date(ano, mes, 1).getDay();
+    const totalDias = new Date(ano, mes + 1, 0).getDate();
+
+    const nomesDias = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+
+    let html = nomesDias.map(nome => `
+      <div class="calendario-semana">${nome}</div>
+    `).join("");
+
+    for (let i = 0; i < primeiroDia; i++) {
+      html += `<div class="calendario-vazio"></div>`;
+    }
+
+    for (let dia = 1; dia <= totalDias; dia++) {
+      const chave = [
+        ano,
+        String(mes + 1).padStart(2, "0"),
+        String(dia).padStart(2, "0")
+      ].join("-");
+
+      const eventosDoDia = eventosCarregados.filter(
+        evento =>
+          chaveData(evento.inicio) === chave &&
+          evento.status !== "cancelado"
+      );
+
+      const temEvento = eventosDoDia.length > 0;
+      const selecionado = chave === diaSelecionado;
+      const ehHoje = chave === chaveData(hoje);
+
+      html += `
+        <button
+          type="button"
+          class="calendario-dia
+            ${temEvento ? "tem-evento" : ""}
+            ${selecionado ? "dia-selecionado" : ""}
+            ${ehHoje ? "dia-hoje" : ""}"
+          data-data="${chave}"
+          aria-label="${dia} de ${tituloMes.textContent}${temEvento ? ", possui evento" : ""}"
+        >
+          <span>${dia}</span>
+          ${temEvento ? `
+            <small>${eventosDoDia.length} evento${eventosDoDia.length > 1 ? "s" : ""}</small>
+          ` : ""}
+        </button>
+      `;
+    }
+
+    grade.innerHTML = html;
+
+    grade.querySelectorAll(".calendario-dia").forEach(botao => {
+      botao.addEventListener("click", () => {
+        diaSelecionado = botao.dataset.data;
+        renderCalendario();
+        renderEventosDoDia();
+      });
+    });
+  }
+
+  function gerarGrafico(confirmados, ausencias) {
+    const total = confirmados + ausencias;
+
+    const percentual = total > 0
+      ? (confirmados / total) * 100
+      : 0;
+
+    const fundo = total > 0
+      ? `conic-gradient(#2585D8 0% ${percentual}%, #DF5151 ${percentual}% 100%)`
+      : "#d1d5db";
+
+    return `
+      <div class="evento-grafico">
+        <div
+          class="grafico-circular"
+          style="background: ${fundo};"
+          role="img"
+          aria-label="${confirmados} confirmados e ${ausencias} ausências"
+        >
+          <div class="grafico-centro">
+            <strong>${total}</strong>
+            <small>respostas</small>
+          </div>
+        </div>
+
+        <div class="grafico-legenda">
+          <p>
+            <span class="legenda-cor azul"></span>
+            <strong>${confirmados}</strong>
+            Confirmados
+          </p>
+
+          <p>
+            <span class="legenda-cor vermelho"></span>
+            <strong>${ausencias}</strong>
+            Não poderão comparecer
+          </p>
+
+          <small>${percentual.toFixed(1).replace(".", ",")}% de presença</small>
+        </div>
+      </div>
+    `;
+  }
+
+  function nomeIntegrante(id) {
+    const perfil = perfis.find(p => p.id === id);
+
+    return perfil?.nome_religioso ||
+      perfil?.nome_completo ||
+      "Integrante";
+  }
+
   async function carregarEventos() {
     lista.innerHTML = "<p>Carregando eventos...</p>";
 
@@ -1861,56 +2070,107 @@ async function renderEventos() {
       return;
     }
 
-    if (!eventos || eventos.length === 0) {
+    eventosCarregados = eventos || [];
+
+    if (eventosCarregados.length === 0) {
+      participacoes = [];
+      perfis = [];
+      contagens = {};
+
       lista.innerHTML = "<p>Nenhum evento cadastrado.</p>";
+
+      renderCalendario();
+      renderEventosDoDia();
       return;
     }
 
-    // Consultar participações
-    const { data: participacoes, error: erroParticipacoes } =
-      await supabaseClient
-        .from("evento_participantes")
-        .select("evento_id, usuario_id, resposta");
+    // Cada integrante consulta somente suas próprias respostas.
+    let consultaParticipacoes = supabaseClient
+      .from("evento_participantes")
+      .select("evento_id, usuario_id, resposta");
 
-    if (erroParticipacoes) {
-      console.error("Erro ao consultar participações:", erroParticipacoes);
-      lista.innerHTML = "<p>Erro ao carregar confirmações de presença.</p>";
+    if (!admin) {
+      consultaParticipacoes = consultaParticipacoes
+        .eq("usuario_id", currentUser.id);
+    }
+
+    const { data: respostas, error: erroRespostas } =
+      await consultaParticipacoes;
+
+    if (erroRespostas) {
+      console.error("Erro ao consultar respostas:", erroRespostas);
+      lista.innerHTML = "<p>Erro ao carregar suas respostas.</p>";
       return;
     }
 
-    // Buscar nomes dos integrantes para a administração
-    const ids = [...new Set(
-      (participacoes || []).map(p => p.usuario_id)
-    )];
+    participacoes = respostas || [];
 
-    let perfis = [];
+    // A administração pode consultar os nomes dos participantes.
+    perfis = [];
 
-    if (admin && ids.length > 0) {
-      const { data, error: erroPerfis } = await supabaseClient
-        .from("perfis")
-        .select("id, nome_completo, nome_religioso")
-        .in("id", ids);
+    if (admin) {
+      const ids = [...new Set(
+        participacoes.map(p => p.usuario_id)
+      )];
 
-      if (erroPerfis) {
-        console.error("Erro ao consultar nomes:", erroPerfis);
-      } else {
-        perfis = data || [];
+      if (ids.length > 0) {
+        const { data, error: erroPerfis } = await supabaseClient
+          .from("perfis")
+          .select("id, nome_completo, nome_religioso")
+          .in("id", ids);
+
+        if (erroPerfis) {
+          console.error("Erro ao consultar perfis:", erroPerfis);
+        } else {
+          perfis = data || [];
+        }
       }
     }
 
-    function nomeIntegrante(id) {
-      const perfil = perfis.find(p => p.id === id);
+    // Contagem segura pelo RPC para cada evento.
+    const resultadosContagem = await Promise.all(
+      eventosCarregados.map(async evento => {
+        const { data, error } = await supabaseClient.rpc(
+          "contagem_participantes_evento",
+          { p_evento_id: evento.id }
+        );
 
-      return perfil?.nome_religioso ||
-        perfil?.nome_completo ||
-        "Integrante";
-    }
+        if (error) {
+          console.error(
+            "Erro ao contar participantes:",
+            evento.id,
+            error
+          );
 
-    const agora = new Date();
+          return {
+            id: evento.id,
+            confirmados: 0,
+            nao_vai: 0
+          };
+        }
 
-    eventos.sort((a, b) => {
-      const aPassado = new Date(a.inicio) < agora;
-      const bPassado = new Date(b.inicio) < agora;
+        const resultado = Array.isArray(data) ? data[0] : data;
+
+        return {
+          id: evento.id,
+          confirmados: Number(resultado?.confirmados || 0),
+          nao_vai: Number(resultado?.nao_vai || 0)
+        };
+      })
+    );
+
+    contagens = {};
+
+    resultadosContagem.forEach(item => {
+      contagens[item.id] = item;
+    });
+
+    renderCalendario();
+    renderEventosDoDia();
+
+    eventosCarregados.sort((a, b) => {
+      const aPassado = new Date(a.inicio) < new Date();
+      const bPassado = new Date(b.inicio) < new Date();
 
       if (aPassado !== bPassado) {
         return aPassado ? 1 : -1;
@@ -1921,24 +2181,28 @@ async function renderEventos() {
         : new Date(a.inicio) - new Date(b.inicio);
     });
 
-    lista.innerHTML = eventos.map(evento => {
-      const respostas = (participacoes || []).filter(
-        p => p.evento_id === evento.id
-      );
+    lista.innerHTML = eventosCarregados.map(evento => {
+      const contagem = contagens[evento.id] || {
+        confirmados: 0,
+        nao_vai: 0
+      };
 
-      const confirmados = respostas.filter(
-        p => p.resposta === "confirmado"
-      );
-
-      const ausencias = respostas.filter(
-        p => p.resposta === "nao_vai"
-      );
-
-      const minhaResposta = respostas.find(
-        p => p.usuario_id === currentUser.id
+      const minhaResposta = participacoes.find(
+        p => p.evento_id === evento.id &&
+          p.usuario_id === currentUser.id
       );
 
       const podeResponder = evento.status === "agendado";
+
+      const confirmados = participacoes.filter(
+        p => p.evento_id === evento.id &&
+          p.resposta === "confirmado"
+      );
+
+      const ausencias = participacoes.filter(
+        p => p.evento_id === evento.id &&
+          p.resposta === "nao_vai"
+      );
 
       return `
         <article class="panel evento-card">
@@ -1970,19 +2234,12 @@ async function renderEventos() {
             ${formatarData(evento.termino)}
           </p>
 
-          <div class="evento-presencas">
-            <h4>Participação</h4>
+          <h4>Participação</h4>
 
-            <p>
-              <strong>${confirmados.length}</strong>
-              confirmados
-            </p>
-
-            <p>
-              <strong>${ausencias.length}</strong>
-              não poderão comparecer
-            </p>
-          </div>
+          ${gerarGrafico(
+            contagem.confirmados,
+            contagem.nao_vai
+          )}
 
           ${podeResponder ? `
             <div class="evento-resposta">
@@ -2019,9 +2276,7 @@ async function renderEventos() {
 
           ${admin ? `
             <div class="evento-lista-participantes">
-              <h4>Lista de participantes</h4>
-
-              <p><strong>Confirmados:</strong></p>
+              <h4>Confirmados</h4>
 
               ${
                 confirmados.length
@@ -2031,7 +2286,7 @@ async function renderEventos() {
                   : "<p>Nenhuma confirmação ainda.</p>"
               }
 
-              <p><strong>Ausências:</strong></p>
+              <h4>Ausências</h4>
 
               ${
                 ausencias.length
@@ -2055,13 +2310,16 @@ async function renderEventos() {
       `;
     }).join("");
 
-    // Botões de resposta
     lista.querySelectorAll(".responderEventoBtn").forEach(botao => {
       botao.addEventListener("click", async () => {
         const eventoId = botao.dataset.id;
         const resposta = botao.dataset.resposta;
 
-        botao.disabled = true;
+        const botoes = lista.querySelectorAll(
+          `.responderEventoBtn[data-id="${eventoId}"]`
+        );
+
+        botoes.forEach(b => b.disabled = true);
 
         const { error } = await supabaseClient
           .from("evento_participantes")
@@ -2077,7 +2335,7 @@ async function renderEventos() {
         if (error) {
           console.error("Erro ao registrar resposta:", error);
           notify("Não foi possível registrar sua resposta.");
-          botao.disabled = false;
+          botoes.forEach(b => b.disabled = false);
           return;
         }
 
@@ -2091,10 +2349,9 @@ async function renderEventos() {
       });
     });
 
-    // Botões de edição
     lista.querySelectorAll(".editarEventoBtn").forEach(botao => {
       botao.addEventListener("click", () => {
-        const evento = eventos.find(
+        const evento = eventosCarregados.find(
           item => item.id === botao.dataset.id
         );
 
@@ -2102,6 +2359,26 @@ async function renderEventos() {
       });
     });
   }
+
+  document.getElementById("mesAnterior")
+    .addEventListener("click", () => {
+      mesAtual.setMonth(mesAtual.getMonth() - 1);
+      diaSelecionado = chaveData(
+        new Date(mesAtual.getFullYear(), mesAtual.getMonth(), 1)
+      );
+      renderCalendario();
+      renderEventosDoDia();
+    });
+
+  document.getElementById("proximoMes")
+    .addEventListener("click", () => {
+      mesAtual.setMonth(mesAtual.getMonth() + 1);
+      diaSelecionado = chaveData(
+        new Date(mesAtual.getFullYear(), mesAtual.getMonth(), 1)
+      );
+      renderCalendario();
+      renderEventosDoDia();
+    });
 
   if (admin) {
     document.getElementById("novoEventoBtn")
