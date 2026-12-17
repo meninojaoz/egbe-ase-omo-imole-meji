@@ -1659,6 +1659,287 @@ if ("serviceWorker" in navigator) {
   });
 }
 
+
+async function renderEventos() {
+  const admin = canManageMembers();
+
+  pageContent.innerHTML = `
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>Calendário de eventos</h3>
+          <p>Atividades da Ẹgbẹ́ Àṣẹ Ọmọ Ìmọ́lẹ̀ Méjì</p>
+        </div>
+        ${admin ? `
+          <button type="button" id="novoEventoBtn">
+            + Novo evento
+          </button>
+        ` : ""}
+      </div>
+
+      <div id="formEventoContainer"></div>
+      <div id="listaEventos">
+        <p>Carregando eventos...</p>
+      </div>
+    </section>
+  `;
+
+  if (!supabaseClient) {
+    notify("Conexão com Supabase indisponível.");
+    return;
+  }
+
+  const formContainer = document.getElementById("formEventoContainer");
+  const lista = document.getElementById("listaEventos");
+
+  function formatarData(data) {
+    if (!data) return "Não informado";
+
+    return new Date(data).toLocaleString("pt-BR", {
+      dateStyle: "short",
+      timeStyle: "short"
+    });
+  }
+
+  function dataLocal(data) {
+    if (!data) return "";
+
+    const d = new Date(data);
+    const offset = d.getTimezoneOffset() * 60000;
+
+    return new Date(d.getTime() - offset)
+      .toISOString()
+      .slice(0, 16);
+  }
+
+  function mostrarFormulario(evento = null) {
+    if (!admin) return;
+
+    formContainer.innerHTML = `
+      <section class="panel">
+        <h3>${evento ? "Editar evento" : "Novo evento"}</h3>
+
+        <form id="formEvento">
+          <input
+            type="text"
+            id="eventoTitulo"
+            placeholder="Nome do evento"
+            value="${escapeHTML(evento?.titulo || "")}"
+            required
+          >
+
+          <textarea
+            id="eventoDescricao"
+            placeholder="Descrição do evento"
+          >${escapeHTML(evento?.descricao || "")}</textarea>
+
+          <input
+            type="text"
+            id="eventoLocal"
+            placeholder="Local do evento"
+            value="${escapeHTML(evento?.local || "")}"
+          >
+
+          <label>Início</label>
+          <input
+            type="datetime-local"
+            id="eventoInicio"
+            value="${dataLocal(evento?.inicio)}"
+            required
+          >
+
+          <label>Término</label>
+          <input
+            type="datetime-local"
+            id="eventoTermino"
+            value="${dataLocal(evento?.termino)}"
+          >
+
+          <label>Status</label>
+          <select id="eventoStatus">
+            <option value="agendado"
+              ${evento?.status === "agendado" || !evento ? "selected" : ""}>
+              Agendado
+            </option>
+
+            <option value="cancelado"
+              ${evento?.status === "cancelado" ? "selected" : ""}>
+              Cancelado
+            </option>
+
+            <option value="concluido"
+              ${evento?.status === "concluido" ? "selected" : ""}>
+              Concluído
+            </option>
+          </select>
+
+          <div class="form-actions">
+            <button type="submit">
+              ${evento ? "Salvar alterações" : "Cadastrar evento"}
+            </button>
+
+            <button type="button" id="cancelarFormEvento">
+              Cancelar
+            </button>
+          </div>
+        </form>
+      </section>
+    `;
+
+    document.getElementById("cancelarFormEvento")
+      .addEventListener("click", () => {
+        formContainer.innerHTML = "";
+      });
+
+    document.getElementById("formEvento")
+      .addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const inicio = document.getElementById("eventoInicio").value;
+        const termino = document.getElementById("eventoTermino").value;
+
+        if (termino && new Date(termino) < new Date(inicio)) {
+          notify("O término não pode ser anterior ao início.");
+          return;
+        }
+
+        const dados = {
+          titulo: document.getElementById("eventoTitulo").value.trim(),
+          descricao: document.getElementById("eventoDescricao").value.trim() || null,
+          local: document.getElementById("eventoLocal").value.trim() || null,
+          inicio: new Date(inicio).toISOString(),
+          termino: termino ? new Date(termino).toISOString() : null,
+          status: document.getElementById("eventoStatus").value,
+          updated_at: new Date().toISOString()
+        };
+
+        if (!dados.titulo) {
+          notify("Informe o título do evento.");
+          return;
+        }
+
+        let resultado;
+
+        if (evento) {
+          resultado = await supabaseClient
+            .from("eventos")
+            .update(dados)
+            .eq("id", evento.id);
+        } else {
+          dados.criado_por = currentUser.id;
+
+          resultado = await supabaseClient
+            .from("eventos")
+            .insert(dados);
+        }
+
+        if (resultado.error) {
+          console.error("Erro ao salvar evento:", resultado.error);
+          notify("Não foi possível salvar o evento.");
+          return;
+        }
+
+        notify(evento ? "Evento atualizado!" : "Evento cadastrado!");
+
+        formContainer.innerHTML = "";
+        await carregarEventos();
+      });
+  }
+
+  async function carregarEventos() {
+    lista.innerHTML = "<p>Carregando eventos...</p>";
+
+    const { data, error } = await supabaseClient
+      .from("eventos")
+      .select("*")
+      .order("inicio", { ascending: true });
+
+    if (error) {
+      console.error("Erro ao consultar eventos:", error);
+      lista.innerHTML = "<p>Erro ao carregar eventos.</p>";
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      lista.innerHTML = "<p>Nenhum evento cadastrado.</p>";
+      return;
+    }
+
+    const agora = new Date();
+
+    data.sort((a, b) => {
+      const aPassado = new Date(a.inicio) < agora;
+      const bPassado = new Date(b.inicio) < agora;
+
+      if (aPassado !== bPassado) {
+        return aPassado ? 1 : -1;
+      }
+
+      return aPassado
+        ? new Date(b.inicio) - new Date(a.inicio)
+        : new Date(a.inicio) - new Date(b.inicio);
+    });
+
+    lista.innerHTML = data.map(evento => `
+      <article class="panel evento-card">
+        <div class="panel-head">
+          <h3>${escapeHTML(evento.titulo)}</h3>
+
+          <span class="soft-tag">
+            ${escapeHTML(evento.status)}
+          </span>
+        </div>
+
+        ${evento.descricao
+          ? `<p>${escapeHTML(evento.descricao)}</p>`
+          : ""}
+
+        <p>
+          <strong>Local:</strong>
+          ${escapeHTML(evento.local || "A definir")}
+        </p>
+
+        <p>
+          <strong>Início:</strong>
+          ${formatarData(evento.inicio)}
+        </p>
+
+        <p>
+          <strong>Término:</strong>
+          ${formatarData(evento.termino)}
+        </p>
+
+        ${admin ? `
+          <button
+            type="button"
+            class="editarEventoBtn"
+            data-id="${escapeHTML(evento.id)}"
+          >
+            Editar evento
+          </button>
+        ` : ""}
+      </article>
+    `).join("");
+
+    lista.querySelectorAll(".editarEventoBtn").forEach(botao => {
+      botao.addEventListener("click", () => {
+        const evento = data.find(
+          item => item.id === botao.dataset.id
+        );
+
+        if (evento) mostrarFormulario(evento);
+      });
+    });
+  }
+
+  if (admin) {
+    document.getElementById("novoEventoBtn")
+      .addEventListener("click", () => mostrarFormulario());
+  }
+
+  await carregarEventos();
+}
+
 // ======================================================
 // INICIAR
 // ======================================================
