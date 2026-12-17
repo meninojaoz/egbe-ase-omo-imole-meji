@@ -1,30 +1,55 @@
-# Ẹgbẹ́ Àṣẹ Ọmọ Ìmọ́lẹ̀ Méjì — PWA inicial
 
-Este pacote é a primeira fundação visual e navegável do PWA.
+# Ẹgbẹ́ Àṣẹ Ọmọ Ìmọ́lẹ̀ Méjì
+## Sistema Oficial de Gestão e Comunidade
 
-## O que já existe
-- Tela inicial de acesso.
-- Prévia da área administrativa em turquesa e dourado.
-- Prévia da área dos filhos em marfim e prata.
-- Navegação responsiva entre módulos.
-- Manifesto e service worker iniciais para instalação/cache PWA.
-- Estrutura visual dos módulos já definidos no planejamento.
+Plataforma digital de gestão, comunicação e organização da Ẹgbẹ́ Àṣẹ Ọmọ Ìmọ́lẹ̀ Méjì.
 
-## Importante
-Esta versão é um **protótipo de interface**, não um sistema de produção.
-O formulário de login é demonstrativo: não cria nem valida usuários reais.
-Ainda não há banco de dados, armazenamento seguro de documentos, autenticação,
-2FA, envio de WhatsApp, notificações push ou controle real de permissões.
+O sistema está sendo desenvolvido para integrar as atividades administrativas, os integrantes e as duas casas que compõem nossa comunidade.
 
-## Como visualizar
-Sirva esta pasta por um servidor local ou hospedagem HTTPS. Service workers e
-instalação PWA exigem contexto seguro (HTTPS; localhost para desenvolvimento).
+## Identidade visual
 
-## Próximas implementações
-1. Backend e banco de dados.
-2. Autenticação real, recuperação de senha e 2FA para os dois administradores.
-3. Perfis, convites, papéis e validação de identidade religiosa.
-4. Eventos, comunicados e solicitações.
-5. Biblioteca com autorização por grupo.
-6. Notificações e instalação PWA testada em Android/iOS.
-7. Inserção do brasão oficial fornecido pela administração.
+- **Administração:** azul-turquesa e dourado.
+- **Área dos filhos:** marfim e prata.
+- **Identidade institucional:** preservação do brasão oficial da Ẹgbẹ́ Àṣẹ Ọmọ Ìmọ́lẹ̀ Méjì.
+
+## Funcionalidades implementadas
+
+- Interface responsiva.
+- Integração com Supabase.
+- Autenticação de usuários.
+- Estrutura de cadastro de integrantes.
+- Consulta e gerenciamento de integrantes.
+- Estrutura de casas e vínculos.
+- Perfis de acesso e permissões em desenvolvimento.
+
+## Funcionalidades em desenvolvimento
+
+1. Convites individuais para novos integrantes.
+2. Administração geral e gestão de responsáveis.
+3. Recuperação de senha.
+4. Eventos compartilhados entre as duas casas.
+5. Mural de comunicados.
+6. Solicitações e serviços internos.
+7. Biblioteca de documentos e conteúdos.
+8. Notificações internas e no celular.
+9. Instalação e validação do PWA.
+
+## Tecnologias
+
+- HTML5
+- CSS3
+- JavaScript
+- Supabase (autenticação e banco de dados)
+- GitHub Pages (hospedagem planejada)
+
+## Segurança
+
+A plataforma utiliza autenticação e serviços do Supabase.
+
+As permissões devem ser protegidas também por políticas de segurança no banco de dados (RLS). Credenciais administrativas e chaves privadas nunca devem ser publicadas no repositório.
+
+## Observação
+
+Este projeto está em desenvolvimento contínuo. Algumas funcionalidades podem estar parcialmente implementadas ou ainda indisponíveis.
+
+**Ẹgbẹ́ Àṣẹ Ọmọ Ìmọ́lẹ̀ Méjì — duas luzes, um só propósito.**
