@@ -556,3 +556,178 @@ button {
   }
 }
 ```
+
+/* CALENDÁRIO DE EVENTOS */
+
+.calendario-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin: 16px 0;
+}
+
+.calendario-semana {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted, #888);
+  padding: 8px 0;
+}
+
+.calendario-vazio {
+  min-height: 58px;
+}
+
+.calendario-dia {
+  min-width: 0;
+  min-height: 58px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 1px solid var(--border, #ddd);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+  color: var(--text, #333);
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.calendario-dia.tem-evento {
+  border: 2px solid #c94343;
+  color: #c94343;
+  font-weight: 700;
+}
+
+.calendario-dia.dia-selecionado {
+  background: #c94343;
+  color: white;
+  border-color: #c94343;
+}
+
+.calendario-dia.dia-hoje {
+  box-shadow: inset 0 0 0 1px #2585D8;
+}
+
+.calendario-dia.dia-selecionado.dia-hoje {
+  box-shadow: inset 0 0 0 1px white;
+}
+
+.calendario-dia small {
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.evento-dia-item {
+  padding: 12px;
+  margin: 8px 0;
+  border-left: 3px solid #c94343;
+  border-radius: 8px;
+  background: var(--surface-secondary, #f5f5f5);
+}
+
+.evento-grafico {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+  padding: 16px 0;
+}
+
+.grafico-circular {
+  width: 124px;
+  height: 124px;
+  min-width: 124px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.grafico-centro {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: var(--surface, #fff);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.grafico-centro strong {
+  font-size: 25px;
+}
+
+.grafico-centro small {
+  font-size: 11px;
+  color: var(--text-muted, #888);
+}
+
+.grafico-legenda p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 8px 0;
+  font-size: 13px;
+}
+
+.legenda-cor {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.legenda-cor.azul {
+  background: #2585D8;
+}
+
+.legenda-cor.vermelho {
+  background: #DF5151;
+}
+
+.grafico-legenda small {
+  color: var(--text-muted, #888);
+}
+
+.evento-card {
+  margin-bottom: 16px;
+}
+
+.evento-presencas,
+.evento-lista-participantes {
+  margin-top: 16px;
+}
+
+@media (max-width: 480px) {
+  .calendario-grid {
+    gap: 3px;
+  }
+
+  .calendario-dia {
+    min-height: 48px;
+    border-radius: 7px;
+    font-size: 12px;
+  }
+
+  .calendario-dia small {
+    font-size: 8px;
+  }
+
+  .evento-grafico {
+    gap: 14px;
+  }
+
+  .grafico-circular {
+    width: 108px;
+    height: 108px;
+    min-width: 108px;
+  }
+
+  .grafico-centro {
+    width: 76px;
+    height: 76px;
+  }
+}
