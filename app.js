@@ -1555,6 +1555,11 @@ async function renderPage(key) {
     return;
   }
 
+    if (key === "events") {
+    await renderEventos();
+    return;
+  }
+  
   const copy = {
     events: "Aqui ficará o calendário compartilhado, com criação e edição de eventos e confirmação de presença sem exigir justificativa.",
     notices: "Aqui ficará o mural de comunicados, com publicação para toda a comunidade ou públicos selecionados.",
