@@ -1,0 +1,159 @@
+
+
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#087f83">
+  <meta name="description" content="Plataforma de gestão e comunidade da Ẹgbẹ́ Àṣẹ Ọmọ Ìmọ́lẹ̀ Méjì.">
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+
+  <title>Ẹgbẹ́ Àṣẹ Ọmọ Ìmọ́lẹ̀ Méjì</title>
+</head>
+
+<body>
+  <main id="app">
+
+    <!-- TELA DE LOGIN -->
+    <section class="login-shell" id="loginView">
+
+      <div class="login-brand">
+        <div class="crest-placeholder" aria-label="Espaço reservado para o brasão oficial">
+          <span>ẸÀ</span>
+        </div>
+
+        <p class="eyebrow">GESTÃO E COMUNIDADE</p>
+
+        <h1>Ẹgbẹ́ Àṣẹ<br>Ọmọ Ìmọ́lẹ̀ Méjì</h1>
+
+        <p class="tagline">Duas casas. Uma comunidade.</p>
+      </div>
+
+      <form class="login-card" id="loginForm">
+        <h2>Bem-vindo(a)!</h2>
+
+        <p class="muted">
+          Entre para acessar seu espaço na comunidade.
+        </p>
+
+        <label for="username">E-mail ou usuário</label>
+
+        <input
+          id="username"
+          name="username"
+          autocomplete="username"
+          placeholder="Seu e-mail ou usuário"
+          required
+        >
+
+        <label for="password">Senha</label>
+
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          placeholder="Sua senha"
+          required
+        >
+
+        <button class="primary-button" type="submit">
+          Entrar
+        </button>
+
+        <button class="text-button" type="button" id="forgotButton">
+          Esqueci minha senha
+        </button>
+
+        <p class="demo-note">
+  Ambiente oficial da Ẹgbẹ́ Àṣẹ Ọmọ Ìmọ́lẹ̀ Méjì.
+</p>
+      </form>
+
+    </section>
+
+    <!-- ÁREA INTERNA -->
+    <section class="workspace hidden" id="workspaceView">
+
+      <header class="topbar">
+
+        <div class="brand-mini">
+          <div class="mini-crest">ẸÀ</div>
+
+          <div>
+            <strong>Ẹgbẹ́ Àṣẹ Ọmọ Ìmọ́lẹ̀ Méjì</strong>
+            <small id="roleLabel">Área da comunidade</small>
+          </div>
+        </div>
+
+        <button class="logout-button" id="logoutButton" type="button">
+          Sair
+        </button>
+
+      </header>
+
+      <div class="workspace-body">
+
+        <aside class="sidebar">
+
+          <p class="side-caption">MENU PRINCIPAL</p>
+
+          <nav id="navMenu"></nav>
+
+          <div class="sidebar-foot">
+            Duas casas · Uma comunidade
+          </div>
+
+        </aside>
+
+        <section class="content">
+
+          <div class="welcome-row">
+
+            <div>
+              <p class="eyebrow" id="sectionEyebrow">
+                VISÃO GERAL
+              </p>
+
+              <h1 id="pageTitle">Painel administrativo</h1>
+
+              <p class="muted" id="pageSubtitle">
+                Organização e cuidado com a nossa comunidade.
+              </p>
+            </div>
+
+            <span class="role-pill" id="rolePill">
+              Administração
+            </span>
+
+          </div>
+
+          <div id="pageContent"></div>
+
+        </section>
+
+      </div>
+
+    </section>
+
+    <!-- NOTIFICAÇÕES -->
+    <div
+      class="toast"
+      id="toast"
+      role="status"
+      aria-live="polite"
+    ></div>
+
+  </main>
+
+  <!-- BIBLIOTECA SUPABASE -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+
+  <!-- APLICATIVO -->
+  <script src="app.js"></script>
+
+</body>
+</html>

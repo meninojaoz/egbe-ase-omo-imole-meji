@@ -1,0 +1,12 @@
+{
+  "name": "Ẹgbẹ́ Àṣẹ Ọmọ Ìmọ́lẹ̀ Méjì",
+  "short_name": "Ẹgbẹ́ Àṣẹ",
+  "description": "Gestão e comunidade da Ẹgbẹ́ Àṣẹ Ọmọ Ìmọ́lẹ̀ Méjì",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4eedf",
+  "theme_color": "#087f83",
+  "icons": []
+}
