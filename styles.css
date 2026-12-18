@@ -755,262 +755,7 @@ button {
     height: 108px;
     min-width: 108px;
   }
-
   
-/* =====================================================
-   COMUNICADOS — IDENTIDADE VISUAL
-   SOMENTE APARÊNCIA — NÃO ALTERA FUNCIONALIDADES
-===================================================== */
-
-/* PAINEL PRINCIPAL */
-
-#pageContent:has(#listaComunicados) > .panel {
-  padding: 24px;
-  border-radius: 18px;
-}
-
-/* CABEÇALHOS */
-
-#pageContent:has(#listaComunicados) .panel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-  margin-bottom: 20px;
-}
-
-#pageContent:has(#listaComunicados) .panel-head h3 {
-  color: var(--teal-dark);
-  font-size: 19px;
-  margin-bottom: 5px;
-}
-
-#pageContent:has(#listaComunicados) .panel-head p {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-/* BOTÃO NOVO COMUNICADO */
-
-#novoComunicadoBtn {
-  border: none;
-  border-radius: 11px;
-  padding: 12px 18px;
-  background: var(--teal);
-  color: #fff;
-  font-weight: 600;
-  transition: .2s ease;
-}
-
-#novoComunicadoBtn:hover {
-  background: var(--teal-dark);
-  transform: translateY(-1px);
-}
-
-/* CARTÕES DO MURAL */
-
-#listaComunicados {
-  display: grid;
-  gap: 16px;
-}
-
-#listaComunicados > .panel {
-  margin: 0 !important;
-  padding: 22px;
-  border-radius: 16px;
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--teal);
-  background: #fff;
-  box-shadow: 0 3px 12px rgba(0,0,0,.035);
-  transition: .2s ease;
-}
-
-#listaComunicados > .panel:hover {
-  box-shadow: 0 6px 20px rgba(0,0,0,.07);
-  transform: translateY(-2px);
-}
-
-#listaComunicados h3 {
-  font-size: 18px;
-  color: var(--teal-dark);
-  line-height: 1.4;
-}
-
-/* CONTEÚDO */
-
-#listaComunicados > .panel > div:nth-of-type(2) {
-  color: var(--text);
-  font-size: 14px;
-  line-height: 1.8 !important;
-  margin-top: 14px;
-}
-
-/* IDENTIFICAÇÕES */
-
-#listaComunicados .soft-tag {
-  display: inline-flex;
-  align-items: center;
-  border-radius: 20px;
-  padding: 5px 10px;
-  font-size: 11px;
-  font-weight: 600;
-  background: #edf6f5;
-  color: var(--teal-dark);
-}
-
-/* DATA */
-
-#listaComunicados .muted {
-  font-size: 12px;
-  color: var(--muted);
-  border-top: 1px solid var(--line);
-  padding-top: 12px;
-}
-
-/* AÇÕES ADMINISTRATIVAS */
-
-#listaComunicados .editarComunicadoBtn,
-#listaComunicados .excluirComunicadoBtn {
-  border-radius: 9px;
-  padding: 9px 16px;
-  font-size: 13px;
-  font-weight: 600;
-  transition: .2s ease;
-}
-
-#listaComunicados .editarComunicadoBtn {
-  background: var(--teal);
-  color: white;
-  border: none;
-}
-
-#listaComunicados .excluirComunicadoBtn {
-  background: #fff;
-  color: #b94b4b;
-  border: 1px solid #e8caca;
-}
-
-#listaComunicados .editarComunicadoBtn:hover,
-#listaComunicados .excluirComunicadoBtn:hover {
-  filter: brightness(.94);
-}
-
-/* FORMULÁRIO */
-
-#formComunicadoContainer > .panel {
-  margin: 16px 0 !important;
-  padding: 24px;
-  border-radius: 16px;
-  border: 1px solid var(--line);
-  background: #fbfdfd;
-}
-
-#formComunicado {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-#formComunicado > label {
-  color: var(--teal-dark);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-#comunicadoTitulo,
-#comunicadoConteudo {
-  width: 100% !important;
-  box-sizing: border-box;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #fff;
-  color: var(--text);
-  font: inherit;
-  font-size: 14px;
-  padding: 13px !important;
-  margin: 0 0 12px !important;
-  transition: border-color .2s, box-shadow .2s;
-}
-
-#comunicadoTitulo:focus,
-#comunicadoConteudo:focus {
-  outline: none;
-  border-color: var(--teal);
-  box-shadow: 0 0 0 3px rgba(45,150,145,.12);
-}
-
-#comunicadoConteudo {
-  resize: vertical;
-  min-height: 150px;
-  line-height: 1.7;
-}
-
-/* OPÇÕES DO FORMULÁRIO */
-
-#formComunicado input[type="checkbox"] {
-  accent-color: var(--teal);
-  width: 17px;
-  height: 17px;
-  flex-shrink: 0;
-}
-
-#formComunicado label:has(input[type="checkbox"]) {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--text);
-  font-size: 13px;
-  cursor: pointer;
-}
-
-/* BOTÕES DO FORMULÁRIO */
-
-#formComunicado button {
-  border-radius: 10px;
-  padding: 12px 17px;
-  font-weight: 600;
-  transition: .2s ease;
-}
-
-#formComunicado button[type="submit"] {
-  background: var(--teal);
-  color: #fff;
-  border: none;
-}
-
-#formComunicado #cancelarComunicadoBtn {
-  background: #fff;
-  color: var(--muted);
-  border: 1px solid var(--line);
-}
-
-/* RESPONSIVIDADE */
-
-@media (max-width: 600px) {
-  #pageContent:has(#listaComunicados) > .panel {
-    padding: 16px;
-  }
-
-  #listaComunicados > .panel {
-    padding: 17px;
-  }
-
-  #formComunicadoContainer > .panel {
-    padding: 17px;
-  }
-
-  #novoComunicadoBtn {
-    width: 100%;
-  }
-}
-
-  .grafico-centro {
-    width: 76px;
-    height: 76px;
-  }
-}
-
 /* ==================================
    PAINEL INICIAL INTERATIVO
 ================================== */
@@ -1067,5 +812,215 @@ button {
   .stat-card-clickable,
   .quick-card-arrow {
     transition: none;
+  }
+}
+
+/* ==========================================
+   MURAL OFICIAL — COMUNICADOS
+   Ẹgbẹ́ Àṣẹ Ọmọ Ìmọ́lẹ̀ Méjì
+   ALTERAÇÕES EXCLUSIVAMENTE VISUAIS
+========================================== */
+
+/* Cabeçalho do mural */
+.panel:has(#listaComunicados) > .panel-head {
+  background: linear-gradient(135deg, #073f3d, #105653);
+  color: #f8f3e8;
+  padding: 28px 24px;
+  border-radius: 20px;
+  margin-bottom: 22px;
+  border: 1px solid rgba(211, 181, 112, 0.35);
+  box-shadow: 0 8px 24px rgba(5, 45, 42, 0.13);
+}
+
+.panel:has(#listaComunicados) > .panel-head h2,
+.panel:has(#listaComunicados) > .panel-head h3 {
+  color: #ffffff;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.7px;
+  margin-bottom: 10px;
+}
+
+/* Botão novo comunicado */
+#novoComunicadoBtn {
+  background: #d8bd7c;
+  color: #173e3a;
+  border: none;
+  border-radius: 13px;
+  padding: 15px 22px;
+  font-size: 16px;
+  font-weight: 700;
+  transition: all 0.2s ease;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+#novoComunicadoBtn:hover {
+  background: #e5ce96;
+  transform: translateY(-2px);
+}
+
+/* Espaçamento entre comunicados */
+#listaComunicados {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+/* Cartões individuais */
+#listaComunicados .comunicado-card {
+  background: #f3eee3;
+  color: #25231f;
+  border: 1px solid #e5ddce;
+  border-radius: 21px;
+  padding: 23px 20px;
+  box-shadow: 0 4px 14px rgba(35, 31, 24, 0.055);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  overflow: hidden;
+}
+
+/* Efeito ao passar o mouse */
+#listaComunicados .comunicado-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(35, 31, 24, 0.09);
+}
+
+/* Títulos */
+#listaComunicados .comunicado-card h3 {
+  color: #25231f;
+  font-size: 19px;
+  font-weight: 750;
+  line-height: 1.4;
+  margin: 12px 0;
+}
+
+/* Conteúdo */
+#listaComunicados .comunicado-conteudo {
+  color: #68645c;
+  font-size: 15px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Etiquetas */
+#listaComunicados .comunicado-etiquetas {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+#listaComunicados .soft-tag {
+  background: #e8dfcf;
+  color: #71644e;
+  border: 1px solid #ded1b9;
+  border-radius: 30px;
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+/* Comunicado fixado */
+#listaComunicados .comunicado-card:has(.fixarComunicadoBtn) {
+  border-color: #d8bd7c;
+}
+
+/* Botões administrativos */
+#listaComunicados .comunicado-card button {
+  border-radius: 9px;
+  padding: 9px 13px;
+  font-size: 12px;
+  font-weight: 650;
+  transition: all 0.2s ease;
+}
+
+/* Publicar */
+#listaComunicados .publicarComunicadoBtn {
+  background: #105653;
+  color: #fff;
+  border: none;
+}
+
+/* Editar */
+#listaComunicados .editarComunicadoBtn {
+  background: #e8dfcf;
+  color: #514936;
+  border: 1px solid #d8cbb4;
+}
+
+/* Fixar */
+#listaComunicados .fixarComunicadoBtn {
+  background: #d8bd7c;
+  color: #173e3a;
+  border: none;
+}
+
+/* Excluir */
+#listaComunicados .excluirComunicadoBtn {
+  background: #f4e5e1;
+  color: #a34c40;
+  border: 1px solid #e9c9c1;
+}
+
+/* Rodapé dos cartões */
+#listaComunicados .comunicado-card hr {
+  border: 0;
+  border-top: 1px solid #ded8cc;
+  margin: 18px 0;
+}
+
+/* Formulário de publicação */
+#formComunicadoContainer {
+  background: #f8f5ed;
+  border: 1px solid #e3d9c6;
+  border-radius: 19px;
+  padding: 22px;
+  margin-bottom: 20px;
+}
+
+/* Ações do formulário */
+#formComunicadoContainer .form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* Responsividade */
+@media (max-width: 600px) {
+
+  .panel:has(#listaComunicados) > .panel-head {
+    padding: 23px 19px;
+    border-radius: 17px;
+  }
+
+  .panel:has(#listaComunicados) > .panel-head h2,
+  .panel:has(#listaComunicados) > .panel-head h3 {
+    font-size: 24px;
+  }
+
+  #listaComunicados {
+    gap: 13px;
+  }
+
+  #listaComunicados .comunicado-card {
+    padding: 19px 16px;
+    border-radius: 18px;
+  }
+
+  #listaComunicados .comunicado-card h3 {
+    font-size: 18px;
+  }
+
+  #listaComunicados .comunicado-conteudo {
+    font-size: 14px;
+  }
+
+  #formComunicadoContainer {
+    padding: 17px;
   }
 }
