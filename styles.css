@@ -1010,3 +1010,62 @@ button {
     height: 76px;
   }
 }
+
+/* ==================================
+   PAINEL INICIAL INTERATIVO
+================================== */
+
+.quick-card-clickable,
+.stat-card-clickable {
+  cursor: pointer;
+  position: relative;
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
+}
+
+.quick-card-clickable:hover,
+.stat-card-clickable:hover {
+  transform: translateY(-4px);
+  border-color: var(--teal);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.07);
+}
+
+.quick-card-clickable:active,
+.stat-card-clickable:active {
+  transform: scale(0.98);
+}
+
+.quick-card-clickable:focus-visible,
+.stat-card-clickable:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 4px;
+}
+
+.quick-card-arrow {
+  margin-left: auto;
+  color: var(--teal);
+  font-size: 20px;
+  transition: transform 0.22s ease;
+}
+
+.quick-card-clickable:hover .quick-card-arrow {
+  transform: translateX(5px);
+}
+
+.stat-link {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--teal);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quick-card-clickable,
+  .stat-card-clickable,
+  .quick-card-arrow {
+    transition: none;
+  }
+}
