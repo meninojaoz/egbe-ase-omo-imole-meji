@@ -1,3 +1,4 @@
+
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
 
 :root {
@@ -37,7 +38,9 @@ button {
   display: none !important;
 }
 
-/* LOGIN */
+/* ==========================================
+   LOGIN
+========================================== */
 
 .login-shell {
   min-height: 100vh;
@@ -99,7 +102,9 @@ button {
   margin-top: 18px;
 }
 
-/* FORMULÁRIOS */
+/* ==========================================
+   FORMULÁRIOS
+========================================== */
 
 .login-card {
   align-self: center;
@@ -174,7 +179,9 @@ button {
   line-height: 1.5;
 }
 
-/* ÁREA INTERNA */
+/* ==========================================
+   ÁREA INTERNA
+========================================== */
 
 .workspace {
   min-height: 100vh;
@@ -280,6 +287,10 @@ button {
   font-size: 11px;
   padding: 20px 12px 0;
 }
+
+/* ==========================================
+   CONTEÚDO
+========================================== */
 
 .content {
   padding: 38px clamp(22px,4vw,58px);
@@ -401,7 +412,9 @@ button {
   border-radius: 30px;
 }
 
-/* TEMA DA COMUNIDADE */
+/* ==========================================
+   TEMA DA COMUNIDADE
+========================================== */
 
 .member-theme {
   background: #f4eedf;
@@ -445,7 +458,9 @@ button {
   color: #777b7e;
 }
 
-/* NOTIFICAÇÕES */
+/* ==========================================
+   NOTIFICAÇÕES
+========================================== */
 
 .toast {
   position: fixed;
@@ -470,94 +485,9 @@ button {
   transform: translate(-50%,0);
 }
 
-/* RESPONSIVIDADE */
-
-@media(max-width:760px) {
-  .login-shell {
-    grid-template-columns: 1fr;
-  }
-
-  .login-brand {
-    padding: 36px 20px 30px;
-  }
-
-  .crest-placeholder {
-    width: 145px;
-    height: 145px;
-    margin-bottom: 18px;
-  }
-
-  .login-brand h1 {
-    font-size: 32px;
-  }
-
-  .login-card {
-    margin: 26px auto 38px;
-    padding: 28px;
-  }
-
-  .topbar {
-    padding: 0 16px;
-  }
-
-  .brand-mini {
-    font-size: 12px;
-  }
-
-  .workspace-body {
-    grid-template-columns: 1fr;
-  }
-
-  .sidebar {
-    padding: 10px 12px;
-    overflow: auto;
-  }
-
-  .sidebar nav {
-    display: flex;
-    gap: 5px;
-  }
-
-  .side-caption,
-  .sidebar-foot {
-    display: none;
-  }
-
-  .nav-button {
-    white-space: nowrap;
-    padding: 10px;
-    font-size: 12px;
-  }
-
-  .content {
-    padding: 27px 17px;
-  }
-
-  .welcome-row h1 {
-    font-size: 28px;
-  }
-
-  .stats {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .quick-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .role-pill {
-    display: none;
-  }
-}
-
-@media(max-width:390px) {
-  .stats {
-    grid-template-columns: 1fr;
-  }
-}
-
-
-/* CALENDÁRIO DE EVENTOS */
+/* ==========================================
+   CALENDÁRIO DE EVENTOS
+========================================== */
 
 #calendarioEventos {
   overflow: hidden;
@@ -731,34 +661,9 @@ button {
   margin-top: 16px;
 }
 
-@media (max-width: 480px) {
-  .calendario-grid {
-    gap: 3px;
-  }
-
-  .calendario-dia {
-    min-height: 48px;
-    border-radius: 7px;
-    font-size: 12px;
-  }
-
-  .calendario-dia small {
-    font-size: 8px;
-  }
-
-  .evento-grafico {
-    gap: 14px;
-  }
-
-  .grafico-circular {
-    width: 108px;
-    height: 108px;
-    min-width: 108px;
-  }
-  
-/* ==================================
+/* ==========================================
    PAINEL INICIAL INTERATIVO
-================================== */
+========================================== */
 
 .quick-card-clickable,
 .stat-card-clickable {
@@ -807,21 +712,10 @@ button {
   font-weight: 600;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .quick-card-clickable,
-  .stat-card-clickable,
-  .quick-card-arrow {
-    transition: none;
-  }
-}
-
 /* ==========================================
    MURAL OFICIAL — COMUNICADOS
-   Ẹgbẹ́ Àṣẹ Ọmọ Ìmọ́lẹ̀ Méjì
-   ALTERAÇÕES EXCLUSIVAMENTE VISUAIS
 ========================================== */
 
-/* Cabeçalho do mural */
 .panel:has(#listaComunicados) > .panel-head {
   background: linear-gradient(135deg, #073f3d, #105653);
   color: #f8f3e8;
@@ -841,7 +735,6 @@ button {
   margin-bottom: 10px;
 }
 
-/* Botão novo comunicado */
 #novoComunicadoBtn {
   background: #d8bd7c;
   color: #173e3a;
@@ -859,7 +752,6 @@ button {
   transform: translateY(-2px);
 }
 
-/* Espaçamento entre comunicados */
 #listaComunicados {
   display: flex;
   flex-direction: column;
@@ -867,7 +759,6 @@ button {
   margin-top: 18px;
 }
 
-/* Cartões individuais */
 #listaComunicados .comunicado-card {
   background: #f3eee3;
   color: #25231f;
@@ -879,13 +770,11 @@ button {
   overflow: hidden;
 }
 
-/* Efeito ao passar o mouse */
 #listaComunicados .comunicado-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 22px rgba(35, 31, 24, 0.09);
 }
 
-/* Títulos */
 #listaComunicados .comunicado-card h3 {
   color: #25231f;
   font-size: 19px;
@@ -894,7 +783,6 @@ button {
   margin: 12px 0;
 }
 
-/* Conteúdo */
 #listaComunicados .comunicado-conteudo {
   color: #68645c;
   font-size: 15px;
@@ -903,7 +791,6 @@ button {
   overflow-wrap: anywhere;
 }
 
-/* Etiquetas */
 #listaComunicados .comunicado-etiquetas {
   display: flex;
   align-items: center;
@@ -924,12 +811,10 @@ button {
   text-transform: uppercase;
 }
 
-/* Comunicado fixado */
 #listaComunicados .comunicado-card:has(.fixarComunicadoBtn) {
   border-color: #d8bd7c;
 }
 
-/* Botões administrativos */
 #listaComunicados .comunicado-card button {
   border-radius: 9px;
   padding: 9px 13px;
@@ -938,42 +823,36 @@ button {
   transition: all 0.2s ease;
 }
 
-/* Publicar */
 #listaComunicados .publicarComunicadoBtn {
   background: #105653;
   color: #fff;
   border: none;
 }
 
-/* Editar */
 #listaComunicados .editarComunicadoBtn {
   background: #e8dfcf;
   color: #514936;
   border: 1px solid #d8cbb4;
 }
 
-/* Fixar */
 #listaComunicados .fixarComunicadoBtn {
   background: #d8bd7c;
   color: #173e3a;
   border: none;
 }
 
-/* Excluir */
 #listaComunicados .excluirComunicadoBtn {
   background: #f4e5e1;
   color: #a34c40;
   border: 1px solid #e9c9c1;
 }
 
-/* Rodapé dos cartões */
 #listaComunicados .comunicado-card hr {
   border: 0;
   border-top: 1px solid #ded8cc;
   margin: 18px 0;
 }
 
-/* Formulário de publicação */
 #formComunicadoContainer {
   background: #f8f5ed;
   border: 1px solid #e3d9c6;
@@ -982,7 +861,6 @@ button {
   margin-bottom: 20px;
 }
 
-/* Ações do formulário */
 #formComunicadoContainer .form-actions {
   display: flex;
   flex-wrap: wrap;
@@ -990,8 +868,357 @@ button {
   margin-top: 16px;
 }
 
-/* Responsividade */
-@media (max-width: 600px) {
+/* ==========================================
+   IDENTIDADE VISUAL INSTITUCIONAL
+   PAINEL INICIAL
+========================================== */
+
+.welcome-row {
+  background: linear-gradient(135deg, #073f3d, #105653);
+  padding: 27px 25px;
+  border-radius: 20px;
+  border: 1px solid rgba(212, 175, 91, .35);
+  box-shadow: 0 8px 24px rgba(5, 45, 42, .12);
+  margin-bottom: 23px;
+  align-items: center;
+}
+
+.welcome-row h1 {
+  color: #fff;
+  font-size: 30px;
+  letter-spacing: -.5px;
+}
+
+.welcome-row .muted {
+  color: #e4eae3;
+}
+
+.role-pill {
+  background: #d8bd7c;
+  color: #173e3a;
+  border: 1px solid rgba(255,255,255,.2);
+  padding: 9px 15px;
+}
+
+.stat-card {
+  background: #f3eee3;
+  border: 1px solid #e5ddce;
+  border-radius: 19px;
+  padding: 23px;
+  box-shadow: 0 4px 14px rgba(35,31,24,.045);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(35,31,24,.08);
+}
+
+.stat-card small {
+  color: #82765e;
+  font-weight: 600;
+}
+
+.stat-card strong {
+  color: #105653;
+  font-size: 32px;
+}
+
+.quick-card {
+  background: #f3eee3;
+  border: 1px solid #e5ddce;
+  border-radius: 18px;
+  padding: 21px;
+  box-shadow: 0 4px 14px rgba(35,31,24,.045);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.quick-card:hover {
+  box-shadow: 0 8px 20px rgba(35,31,24,.08);
+}
+
+.quick-icon {
+  background: #e7dfcf;
+  color: #105653;
+  border: 1px solid #ded1b9;
+}
+
+.quick-card h3 {
+  color: #292821;
+  font-size: 16px;
+}
+
+.quick-card p {
+  color: #716b60;
+}
+
+.content > .panel {
+  background: #f3eee3;
+  border: 1px solid #e5ddce;
+  border-radius: 19px;
+  padding: 23px;
+  box-shadow: 0 4px 14px rgba(35,31,24,.045);
+}
+
+.content > .panel h3 {
+  color: #174f49;
+  font-size: 17px;
+}
+
+/* ==========================================
+   CALENDÁRIO — IDENTIDADE INSTITUCIONAL
+========================================== */
+
+#calendarioEventos {
+  background: #f3eee3;
+  border: 1px solid #e5ddce;
+  border-radius: 21px;
+  padding: 23px;
+  box-shadow: 0 4px 14px rgba(35,31,24,.055);
+}
+
+#calendarioEventos .panel-head {
+  padding: 17px;
+  background: #073f3d;
+  border: 1px solid rgba(212,175,91,.35);
+  border-radius: 15px;
+  color: #fff;
+  margin-bottom: 19px;
+}
+
+#calendarioEventos .panel-head h3 {
+  color: #fff;
+  font-family: "Playfair Display", serif;
+  font-size: 20px;
+}
+
+#calendarioEventos .calendario-semana {
+  color: #756b57;
+  font-weight: 700;
+}
+
+#calendarioEventos .calendario-dia {
+  background: #fffdf8;
+  color: #393b35;
+  border: 1px solid #e4ddcf;
+  border-radius: 10px;
+  transition: background .2s ease, border-color .2s ease;
+}
+
+#calendarioEventos .calendario-dia:hover {
+  background: #eee5d3;
+  border-color: #d4af5b;
+}
+
+#calendarioEventos .calendario-dia.tem-evento {
+  background: #eee4cf;
+  border: 2px solid #c4a45e;
+  color: #705626;
+}
+
+#calendarioEventos .calendario-dia.dia-selecionado {
+  background: #105653;
+  border-color: #d4af5b;
+  color: #fff;
+}
+
+#calendarioEventos .calendario-dia.dia-hoje {
+  box-shadow: inset 0 0 0 2px #d4af5b;
+}
+
+#calendarioEventos .evento-dia-item,
+#calendarioEventos .evento-card {
+  background: #fffdf8;
+  border: 1px solid #e5ddce;
+  border-left: 4px solid #d4af5b;
+  border-radius: 13px;
+  padding: 17px;
+  margin-bottom: 13px;
+  box-shadow: 0 3px 10px rgba(35,31,24,.04);
+}
+
+#calendarioEventos .grafico-centro {
+  background: #f3eee3;
+}
+
+#calendarioEventos .grafico-centro strong {
+  color: #105653;
+}
+
+#calendarioEventos .grafico-legenda p {
+  color: #514d43;
+}
+
+#calendarioEventos .legenda-cor.azul {
+  background: #105653;
+}
+
+#calendarioEventos .legenda-cor.vermelho {
+  background: #d4af5b;
+}
+
+#calendarioEventos button {
+  border-radius: 10px;
+  transition: .2s ease;
+}
+
+#calendarioEventos button:hover {
+  filter: brightness(.96);
+}
+
+/* ==========================================
+   RESPONSIVIDADE
+========================================== */
+
+@media(max-width:760px) {
+
+  .login-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .login-brand {
+    padding: 36px 20px 30px;
+  }
+
+  .crest-placeholder {
+    width: 145px;
+    height: 145px;
+    margin-bottom: 18px;
+  }
+
+  .login-brand h1 {
+    font-size: 32px;
+  }
+
+  .login-card {
+    margin: 26px auto 38px;
+    padding: 28px;
+  }
+
+  .topbar {
+    padding: 0 16px;
+  }
+
+  .brand-mini {
+    font-size: 12px;
+  }
+
+  .workspace-body {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    padding: 10px 12px;
+    overflow: auto;
+  }
+
+  .sidebar nav {
+    display: flex;
+    gap: 5px;
+  }
+
+  .side-caption,
+  .sidebar-foot {
+    display: none;
+  }
+
+  .nav-button {
+    white-space: nowrap;
+    padding: 10px;
+    font-size: 12px;
+  }
+
+  .content {
+    padding: 27px 17px;
+  }
+
+  .welcome-row h1 {
+    font-size: 28px;
+  }
+
+  .stats {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .quick-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .role-pill {
+    display: none;
+  }
+
+  .welcome-row {
+    padding: 22px 18px;
+    border-radius: 17px;
+  }
+
+  .welcome-row h1 {
+    font-size: 25px;
+  }
+
+  .stat-card {
+    border-radius: 16px;
+    padding: 18px;
+  }
+
+  .quick-card {
+    border-radius: 16px;
+    padding: 18px;
+  }
+
+  .content > .panel {
+    padding: 18px;
+  }
+
+  #calendarioEventos {
+    padding: 15px;
+    border-radius: 17px;
+  }
+
+  #calendarioEventos .panel-head {
+    padding: 14px;
+  }
+}
+
+@media(max-width:480px) {
+
+  .calendario-grid {
+    gap: 3px;
+  }
+
+  .calendario-dia {
+    min-height: 48px;
+    border-radius: 7px;
+    font-size: 12px;
+  }
+
+  .calendario-dia small {
+    font-size: 8px;
+  }
+
+  .evento-grafico {
+    gap: 14px;
+  }
+
+  .grafico-circular {
+    width: 108px;
+    height: 108px;
+    min-width: 108px;
+  }
+}
+
+@media(max-width:390px) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================
+   RESPONSIVIDADE — COMUNICADOS
+========================================== */
+
+@media (max-width:600px) {
 
   .panel:has(#listaComunicados) > .panel-head {
     padding: 23px 19px;
@@ -1022,5 +1249,21 @@ button {
 
   #formComunicadoContainer {
     padding: 17px;
+  }
+}
+
+/* ==========================================
+   ACESSIBILIDADE
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .quick-card-clickable,
+  .stat-card-clickable,
+  .quick-card-arrow,
+  .stat-card,
+  .quick-card,
+  #calendarioEventos .calendario-dia {
+    transition: none;
   }
 }
