@@ -1516,49 +1516,82 @@ async function renderPage(key) {
   }
 
   if (key === "overview" && admin) {
-    pageContent.innerHTML = `
-      <div class="stats" id="dashboardStats">
-        <div class="stat-card">
-          <small>Integrantes cadastrados</small>
-          <strong>...</strong>
-        </div>
+    
 
-        <div class="stat-card">
-          <small>Próximos eventos</small>
-          <strong>...</strong>
-        </div>
+pageContent.innerHTML = `
+  <div class="stats" id="dashboardStats">
+    <div class="stat-card stat-card-clickable"
+         data-dashboard-page="members" tabindex="0" role="button">
+      <small>Integrantes cadastrados</small>
+      <strong>...</strong>
+      <span class="stat-link">Ver integrantes →</span>
+    </div>
 
-        <div class="stat-card">
-          <small>Convites pendentes</small>
-          <strong>...</strong>
-        </div>
-      </div>
+    <div class="stat-card stat-card-clickable"
+         data-dashboard-page="events" tabindex="0" role="button">
+      <small>Próximos eventos</small>
+      <strong>...</strong>
+      <span class="stat-link">Ver calendário →</span>
+    </div>
 
-      <div class="quick-grid">
-        ${card("♙", "Integrantes", "Cadastros e vínculos das duas casas.")}
-        ${card("▦", "Eventos", "Organização conjunta das atividades.")}
-        ${card("▤", "Comunicados", "Avisos para toda a comunidade.")}
-        ${card("▣", "Biblioteca", "Materiais de estudo.")}
-      </div>
-    `;
+    <div class="stat-card">
+      <small>Convites pendentes</small>
+      <strong>...</strong>
+      <span class="stat-link">Indicador informativo</span>
+    </div>
+  </div>
 
-    carregarPainel();
-    return;
-  }
+  <div class="quick-grid">
+    ${card("♙", "Integrantes", "Cadastros e vínculos das duas casas.", "members")}
+    ${card("▦", "Eventos", "Organização conjunta das atividades.", "events")}
+    ${card("▤", "Comunicados", "Avisos para toda a comunidade.", "notices")}
+    ${card("▣", "Biblioteca", "Materiais de estudo.", "library")}
+  </div>
+`;
 
-  if (key === "overview") {
-    pageContent.innerHTML = `
-      <div class="quick-grid">
-        ${card("▦", "Próximos eventos", "Acompanhe as atividades compartilhadas.")}
-        ${card("▤", "Comunicados", "Fique por dentro dos avisos.")}
-        ${card("▣", "Biblioteca", "Acesse materiais de estudo.")}
-        ${card("♙", "Meu perfil", "Confira seus dados.")}
-      </div>
-    `;
+carregarPainel();
 
-    return;
-  }
+pageContent.querySelectorAll("[data-dashboard-page]").forEach(element => {
+  const navigate = () => renderPage(element.dataset.dashboardPage);
 
+  element.addEventListener("click", navigate);
+
+  element.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      navigate();
+    }
+  });
+});
+
+return;
+
+
+if (key === "overview") {
+  pageContent.innerHTML = `
+    <div class="quick-grid">
+      ${card("▦", "Próximos eventos", "Acompanhe as atividades compartilhadas.", "events")}
+      ${card("▤", "Comunicados", "Fique por dentro dos avisos.", "notices")}
+      ${card("▣", "Biblioteca", "Acesse materiais de estudo.", "library")}
+      ${card("♙", "Meu perfil", "Confira seus dados.", "profile")}
+    </div>
+  `;
+
+  pageContent.querySelectorAll("[data-dashboard-page]").forEach(element => {
+    const navigate = () => renderPage(element.dataset.dashboardPage);
+
+    element.addEventListener("click", navigate);
+
+    element.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        navigate();
+      }
+    });
+  });
+
+  return;
+}
     if (key === "events") {
     await renderEventos();
     return;
