@@ -134,14 +134,18 @@ function formatDate(date) {
     .toLocaleDateString("pt-BR");
 }
 
-function card(icon, title, body) {
+function card(icon, title, body, destination) {
   return `
-    <article class="quick-card">
+    <article
+      class="quick-card ${destination ? "quick-card-clickable" : ""}"
+      ${destination ? `data-dashboard-page="${destination}" tabindex="0" role="button"` : ""}
+    >
       <div class="quick-icon">${icon}</div>
       <div>
         <h3>${escapeHTML(title)}</h3>
         <p>${escapeHTML(body)}</p>
       </div>
+      ${destination ? '<span class="quick-card-arrow">→</span>' : ""}
     </article>
   `;
 }
