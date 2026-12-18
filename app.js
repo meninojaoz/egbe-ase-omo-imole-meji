@@ -1559,6 +1559,11 @@ async function renderPage(key) {
     await renderEventos();
     return;
   }
+
+if (key === "notices") {
+  await renderComunicados();
+  return;
+}
   
   const copy = {
     events: "Aqui ficará o calendário compartilhado, com criação e edição de eventos e confirmação de presença sem exigir justificativa.",
@@ -2386,6 +2391,525 @@ async function renderEventos() {
   }
 
   await carregarEventos();
+}
+
+
+async function renderComunicados() {
+  const admin = canManageMembers();
+
+  pageContent.innerHTML = `
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h3>Mural de comunicados</h3>
+          <p>Informações oficiais da nossa comunidade.</p>
+        </div>
+
+        ${admin ? `
+          <button type="button" id="novoComunicadoBtn">
+            + Novo comunicado
+          </button>
+        ` : ""}
+      </div>
+
+      <div id="formComunicadoContainer"></div>
+
+      <div id="listaComunicados">
+        <p>Carregando comunicados...</p>
+      </div>
+    </section>
+  `;
+
+  if (!supabaseClient) {
+    notify("Conexão com Supabase indisponível.");
+    return;
+  }
+
+  const formContainer = document.getElementById(
+    "formComunicadoContainer"
+  );
+
+  const lista = document.getElementById(
+    "listaComunicados"
+  );
+
+  let comunicadosCarregados = [];
+
+  function formatarData(data) {
+    if (!data) return "Data não informada";
+
+    return new Date(data).toLocaleString("pt-BR", {
+      dateStyle: "short",
+      timeStyle: "short"
+    });
+  }
+
+  function ordenarComunicados(comunicados) {
+    return [...comunicados].sort((a, b) => {
+      if (Boolean(a.fixado) !== Boolean(b.fixado)) {
+        return a.fixado ? -1 : 1;
+      }
+
+      if (Boolean(a.importante) !== Boolean(b.importante)) {
+        return a.importante ? -1 : 1;
+      }
+
+      const dataA = new Date(
+        a.publicado_em || a.created_at || 0
+      );
+
+      const dataB = new Date(
+        b.publicado_em || b.created_at || 0
+      );
+
+      return dataB - dataA;
+    });
+  }
+
+  function mostrarFormulario(comunicado = null) {
+    if (!admin) return;
+
+    formContainer.innerHTML = `
+      <section class="panel">
+        <h3>
+          ${comunicado ? "Editar comunicado" : "Novo comunicado"}
+        </h3>
+
+        <form id="formComunicado">
+
+          <label for="comunicadoTitulo">Título</label>
+
+          <input
+            type="text"
+            id="comunicadoTitulo"
+            maxlength="180"
+            placeholder="Título do comunicado"
+            value="${escapeHTML(comunicado?.titulo || "")}"
+            required
+          >
+
+          <label for="comunicadoConteudo">Conteúdo</label>
+
+          <textarea
+            id="comunicadoConteudo"
+            rows="7"
+            placeholder="Escreva o comunicado..."
+            required
+          >${escapeHTML(comunicado?.conteudo || "")}</textarea>
+
+          <div class="form-options">
+
+            <label>
+              <input
+                type="checkbox"
+                id="comunicadoImportante"
+                ${comunicado?.importante ? "checked" : ""}
+              >
+              Marcar como importante
+            </label>
+
+            <label>
+              <input
+                type="checkbox"
+                id="comunicadoFixado"
+                ${comunicado?.fixado ? "checked" : ""}
+              >
+              Fixar no mural
+            </label>
+
+            <label>
+              <input
+                type="checkbox"
+                id="comunicadoPublicado"
+                ${comunicado?.publicado ? "checked" : ""}
+              >
+              Publicar comunicado
+            </label>
+
+          </div>
+
+          <div class="form-actions">
+
+            <button type="submit">
+              ${comunicado ? "Salvar alterações" : "Salvar comunicado"}
+            </button>
+
+            <button type="button" id="cancelarComunicadoBtn">
+              Cancelar
+            </button>
+
+          </div>
+
+        </form>
+      </section>
+    `;
+
+    document.getElementById("cancelarComunicadoBtn")
+      .addEventListener("click", () => {
+        formContainer.innerHTML = "";
+      });
+
+    document.getElementById("formComunicado")
+      .addEventListener("submit", async e => {
+        e.preventDefault();
+
+        const titulo = document
+          .getElementById("comunicadoTitulo")
+          .value.trim();
+
+        const conteudo = document
+          .getElementById("comunicadoConteudo")
+          .value.trim();
+
+        const publicado = document
+          .getElementById("comunicadoPublicado")
+          .checked;
+
+        if (!titulo || !conteudo) {
+          notify("Preencha o título e o conteúdo.");
+          return;
+        }
+
+        const dados = {
+          titulo,
+          conteudo,
+          importante: document
+            .getElementById("comunicadoImportante")
+            .checked,
+
+          fixado: document
+            .getElementById("comunicadoFixado")
+            .checked,
+
+          publicado,
+
+          publicado_em: publicado
+            ? (
+                comunicado?.publicado &&
+                comunicado.publicado_em
+                  ? comunicado.publicado_em
+                  : new Date().toISOString()
+              )
+            : null,
+
+          updated_at: new Date().toISOString()
+        };
+
+        let resultado;
+
+        if (comunicado) {
+          resultado = await supabaseClient
+            .from("comunicados")
+            .update(dados)
+            .eq("id", comunicado.id);
+        } else {
+          dados.criado_por = currentUser.id;
+
+          resultado = await supabaseClient
+            .from("comunicados")
+            .insert(dados);
+        }
+
+        if (resultado.error) {
+          console.error(
+            "Erro ao salvar comunicado:",
+            resultado.error
+          );
+
+          notify("Não foi possível salvar o comunicado.");
+          return;
+        }
+
+        notify(
+          comunicado
+            ? "Comunicado atualizado!"
+            : publicado
+              ? "Comunicado publicado!"
+              : "Rascunho salvo!"
+        );
+
+        formContainer.innerHTML = "";
+
+        await carregarComunicados();
+      });
+  }
+
+  function renderLista() {
+    const comunicados = ordenarComunicados(
+      comunicadosCarregados
+    );
+
+    if (!comunicados.length) {
+      lista.innerHTML = `
+        <section class="panel">
+          <p>
+            ${admin
+              ? "Nenhum comunicado cadastrado."
+              : "Nenhum comunicado publicado no momento."}
+          </p>
+        </section>
+      `;
+
+      return;
+    }
+
+    lista.innerHTML = comunicados.map(comunicado => `
+      <article class="panel comunicado-card">
+
+        <div class="panel-head">
+          <h3>${escapeHTML(comunicado.titulo)}</h3>
+
+          <div class="comunicado-etiquetas">
+
+            ${comunicado.fixado ? `
+              <span class="soft-tag">📌 Fixado</span>
+            ` : ""}
+
+            ${comunicado.importante ? `
+              <span class="soft-tag">⚠ Importante</span>
+            ` : ""}
+
+            ${admin ? `
+              <span class="soft-tag">
+                ${comunicado.publicado
+                  ? "Publicado"
+                  : "Rascunho"}
+              </span>
+            ` : ""}
+
+          </div>
+        </div>
+
+        <div class="comunicado-conteudo">
+          ${escapeHTML(comunicado.conteudo).replace(/\n/g, "<br>")}
+        </div>
+
+        <small class="soft-tag">
+          ${comunicado.publicado
+            ? "Publicado em: " +
+              formatarData(comunicado.publicado_em)
+            : "Criado em: " +
+              formatarData(comunicado.created_at)}
+        </small>
+
+        ${admin ? `
+          <div class="form-actions">
+
+            <button
+              type="button"
+              class="editarComunicadoBtn"
+              data-id="${escapeHTML(comunicado.id)}"
+            >
+              Editar
+            </button>
+
+            <button
+              type="button"
+              class="publicarComunicadoBtn"
+              data-id="${escapeHTML(comunicado.id)}"
+            >
+              ${comunicado.publicado
+                ? "Retirar publicação"
+                : "Publicar"}
+            </button>
+
+            <button
+              type="button"
+              class="fixarComunicadoBtn"
+              data-id="${escapeHTML(comunicado.id)}"
+            >
+              ${comunicado.fixado
+                ? "Desafixar"
+                : "Fixar"}
+            </button>
+
+            <button
+              type="button"
+              class="excluirComunicadoBtn"
+              data-id="${escapeHTML(comunicado.id)}"
+            >
+              Excluir
+            </button>
+
+          </div>
+        ` : ""}
+
+      </article>
+    `).join("");
+
+    if (!admin) return;
+
+    lista.querySelectorAll(".editarComunicadoBtn")
+      .forEach(botao => {
+        botao.addEventListener("click", () => {
+          const comunicado = comunicadosCarregados.find(
+            item => item.id === botao.dataset.id
+          );
+
+          if (comunicado) {
+            mostrarFormulario(comunicado);
+            formContainer.scrollIntoView({
+              behavior: "smooth",
+              block: "start"
+            });
+          }
+        });
+      });
+
+    lista.querySelectorAll(".publicarComunicadoBtn")
+      .forEach(botao => {
+        botao.addEventListener("click", async () => {
+          const comunicado = comunicadosCarregados.find(
+            item => item.id === botao.dataset.id
+          );
+
+          if (!comunicado) return;
+
+          const publicar = !comunicado.publicado;
+
+          const dados = {
+            publicado: publicar,
+            publicado_em: publicar
+              ? new Date().toISOString()
+              : null,
+            updated_at: new Date().toISOString()
+          };
+
+          botao.disabled = true;
+
+          const { error } = await supabaseClient
+            .from("comunicados")
+            .update(dados)
+            .eq("id", comunicado.id);
+
+          if (error) {
+            console.error("Erro ao alterar publicação:", error);
+            notify("Não foi possível alterar a publicação.");
+            botao.disabled = false;
+            return;
+          }
+
+          notify(
+            publicar
+              ? "Comunicado publicado!"
+              : "Publicação retirada!"
+          );
+
+          await carregarComunicados();
+        });
+      });
+
+    lista.querySelectorAll(".fixarComunicadoBtn")
+      .forEach(botao => {
+        botao.addEventListener("click", async () => {
+          const comunicado = comunicadosCarregados.find(
+            item => item.id === botao.dataset.id
+          );
+
+          if (!comunicado) return;
+
+          botao.disabled = true;
+
+          const { error } = await supabaseClient
+            .from("comunicados")
+            .update({
+              fixado: !comunicado.fixado,
+              updated_at: new Date().toISOString()
+            })
+            .eq("id", comunicado.id);
+
+          if (error) {
+            console.error("Erro ao fixar comunicado:", error);
+            notify("Não foi possível alterar o destaque.");
+            botao.disabled = false;
+            return;
+          }
+
+          notify(
+            comunicado.fixado
+              ? "Comunicado desafixado."
+              : "Comunicado fixado!"
+          );
+
+          await carregarComunicados();
+        });
+      });
+
+    lista.querySelectorAll(".excluirComunicadoBtn")
+      .forEach(botao => {
+        botao.addEventListener("click", async () => {
+          const comunicado = comunicadosCarregados.find(
+            item => item.id === botao.dataset.id
+          );
+
+          if (!comunicado) return;
+
+          if (!confirm(
+            `Deseja realmente excluir "${comunicado.titulo}"?`
+          )) return;
+
+          botao.disabled = true;
+
+          const { error } = await supabaseClient
+            .from("comunicados")
+            .delete()
+            .eq("id", comunicado.id);
+
+          if (error) {
+            console.error("Erro ao excluir comunicado:", error);
+            notify("Não foi possível excluir o comunicado.");
+            botao.disabled = false;
+            return;
+          }
+
+          notify("Comunicado excluído!");
+
+          await carregarComunicados();
+        });
+      });
+  }
+
+  async function carregarComunicados() {
+    lista.innerHTML = "<p>Carregando comunicados...</p>";
+
+    let consulta = supabaseClient
+      .from("comunicados")
+      .select("*");
+
+    if (!admin) {
+      consulta = consulta.eq("publicado", true);
+    }
+
+    const { data, error } = await consulta;
+
+    if (error) {
+      console.error("Erro ao carregar comunicados:", error);
+
+      lista.innerHTML = `
+        <p>Não foi possível carregar os comunicados.</p>
+      `;
+
+      return;
+    }
+
+    comunicadosCarregados = data || [];
+
+    renderLista();
+  }
+
+  if (admin) {
+    document.getElementById("novoComunicadoBtn")
+      .addEventListener("click", () => {
+        mostrarFormulario();
+
+        formContainer.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+      });
+  }
+
+  await carregarComunicados();
 }
 
 // ======================================================
