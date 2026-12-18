@@ -1565,7 +1565,7 @@ pageContent.querySelectorAll("[data-dashboard-page]").forEach(element => {
 });
 
 return;
-
+}
 
 if (key === "overview") {
   pageContent.innerHTML = `
